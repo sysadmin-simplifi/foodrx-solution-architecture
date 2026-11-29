@@ -142,7 +142,7 @@ a{color:var(--ink)}a:focus-visible,summary:focus-visible,button:focus-visible{ou
 <div><b>1 tap</b><span>plenti card read once</span></div>
 <div><b>300 s</b><span>Berkeley hold window</span></div>
 <div><b>3</b><span>Berkeley touchpoints: pre-approval, cancellation, network auth</span></div>
-<div><b>16</b><span>open decisions</span></div>
+<div><b>15</b><span>open decisions</span></div>
 </div>
 </section>
 
@@ -438,7 +438,7 @@ $('intSvg').innerHTML=g;
 const XL=[
 ['`transaction_id`','—','Generate a UUID per checkout attempt; reuse it on retry.',0],
 ['`store.store_id`','—','Supply from the retailer’s store identifier feed (SFTP). Format to agree (decision C).',1],
-['`basket_total_tax_amount`','Tax rates per line','Calculate tax amounts from the rates. Rounding rule to agree (decision D).',1],
+['`tax[].taxId`','Tax ID per line','Pass the tax ID through unchanged. No tax calculation: Berkeley calculates tax with its own engine (decision D). Berkeley to drop or relax the required `basket_total_tax_amount`.',1],
 ['`fees[].fee_id` (standard)','Merchant fee IDs','Map each retailer fee ID to Berkeley’s vocabulary (decisions A, B).',1],
 ['`item_total` (decimal)','`subtotal` (string)','Convert; item-level discounts are already included.',0],
 ['Decline reasons','—','Map `INSUFFICIENT_FUNDS`, `ALL_INELIGIBLE` and match failure to Sweda codes (decision G).',1]];
@@ -448,7 +448,7 @@ const DECS=[
 ['A','Are fees (deposits, eco levies) fundable from FoodRx, and what is the standard fee list?','Berkeley, FoodRx Canada','open'],
 ['B','Who owns the mapping from retailer fee IDs to Berkeley’s fee IDs?','Tender Retail, retailer','open'],
 ['C','Store identity: the retailer sends a store identifier feed over SFTP that maps each `store.store_id` to acquirer merchant data. Format still to agree.','Retailer, Berkeley','open'],
-['D','Who calculates tax amounts from Sweda’s rates, and the rounding rule.','Tender Retail, Berkeley','open'],
+['D','Tax calculation: Berkeley calculates tax amounts with the tax engine in its own application. The POS Application sends a tax ID per line; Tender Retail passes it through to Berkeley and does no tax calculation. Berkeley’s request still lists `basket_total_tax_amount` as required, so Berkeley to drop or relax that field.','Berkeley','ok'],
 ['E','Returns: Berkeley is specifying a batch returns feed (SFTP) that links each return to `transaction_id` or `pre_auth_id`, the POS reference and the store, with line detail. Reconcile it with Tender Retail’s refund basket.','Berkeley, Tender Retail, retailer','open'],
 ['F','Timeouts: behaviour is defined (no offline mode; on timeout no hold, sale continues on another tender). Response-time and timeout thresholds, and the rule for a network timeout after pre-approval, to agree in the deep dive.','Tender Retail, Berkeley','open'],
 ['G','How decline reasons, including match failure, reach Sweda and the cashier.','Tender Retail','open'],
@@ -491,7 +491,7 @@ const B=[
 ['S05','No benefit balance','Declined (INSUFFICIENT_FUNDS); standard tender.','A','Map A']]],
 ['Basket content','Basket details that change the FoodRx amount.',[
 ['S06','Deposits and eco fees on items','Fees not approved; fee IDs must match the APL file.','O','Decisions A, B, N'],
-['S07','Taxed eligible items','Tax is part of the FoodRx amount; tax IDs must match the APL file.','O','Decisions D, N'],
+['S07','Taxed eligible items','Tender Retail passes tax IDs through; Berkeley calculates the tax. Tax IDs must match the APL file.','O','Decisions D, N'],
 ['S08','Weighed produce (PLU, kg or lb)','PLU and unit must match the APL file.','H','Main flow'],
 ['S09','Same product on two lines','Each line keeps its own ID and outcome; Sweda sends quantity 1 per line.','H','Main flow'],
 ['S38','Two items combined on one line, balance covers one','Whole line not approved; both items fall to the second tender.','O','Decision M'],
@@ -573,7 +573,7 @@ S03:{s:main({6:[5,['Approves up to','the balance;','extra items due']],12:[2,['S
 S04:{s:alt('A',{A1:[5,['Declines: no','eligible items']]})},
 S05:{s:alt('A',{A1:[5,['Declines: no','benefit balance']]})},
 S06:{s:main({2:[2,['Sends basket','with fees','to Tender Retail']],6:[5,['Adjudicates;','fees not','approved'],'open'],12:[2,['Shows FoodRx','paid; fees','added to due'],'open']}),n:'Fee rules wait on decisions A and B.'},
-S07:{s:main({5:[4,['Calculates tax;','sends basket','to Berkeley'],'open'],6:[5,['Approves items','including','their tax']]}),n:'Who calculates tax amounts, and how they round, waits on decision D.'},
+S07:{s:main({2:[2,['Sends basket','with tax IDs','per line']],5:[4,['Passes tax IDs','through to','Berkeley']],6:[5,['Calculates tax','(own engine);','approves items']]}),n:'Tender Retail does no tax calculation: it passes the POS Application’s tax ID for each line through to Berkeley, whose own tax engine calculates the tax (decision D, resolved). Tax IDs must match Berkeley’s list (decision N).'},
 S08:{s:main({2:[2,['Sends weighed','items (PLU,','kg or lb)']],6:[5,['Checks units','against the','formulary']]})},
 S09:{s:main({2:[2,['Sends each line','with its own','line ID']],12:[2,['Shows the','outcome','per line']]})},
 S10:{s:main({4:[0,['Taps plenti','card once']],5:[4,['Recognizes','the plenti','card']]})},

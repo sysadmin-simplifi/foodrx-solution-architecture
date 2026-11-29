@@ -188,7 +188,7 @@ a{color:var(--ink)}a:focus-visible,summary:focus-visible,button:focus-visible{ou
 
 <section id="decisions">
 <h2><span class="no">6</span>Decisions to close</h2>
-<p class="lede">Lettered as in the solution architecture, so references carry across. All open.</p>
+<p class="lede">Lettered as in the solution architecture, so references carry across. D is resolved; the rest are open.</p>
 <div class="dlist" id="dlist"></div>
 </section>
 
@@ -245,7 +245,7 @@ S38:{s:main({2:[2,['Sends 2 milks','as one line','(quantity 2)']],6:[5,['Balance
 S09:{s:main({2:[2,['Sends each line','with its own','line ID']],12:[2,['Shows the','outcome','per line']]})},
 S39:{s:main({2:[2,['Sends an item','not yet in the','catalogue']],6:[5,['Unmapped item:','treated as','ineligible']],12:[2,['Shows the','item as due']]}),n:'An unmapped product stays ineligible until the retailer’s catalogue delta arrives and Berkeley classifies it. A product ID in a different format from the catalogue file has the same effect (decision N).'},
 S06:{s:main({2:[2,['Sends basket','with fees','to Tender Retail']],6:[5,['Adjudicates;','fees not','approved'],'open'],12:[2,['Shows FoodRx','paid; fees','added to due'],'open']}),n:'Fee rules wait on decisions A and B.'},
-S07:{s:main({5:[4,['Calculates tax;','sends basket','to Berkeley'],'open'],6:[5,['Approves items','including','their tax']]}),n:'Who calculates tax amounts, and how they round, waits on decision D.'},
+S07:{s:main({2:[2,['Sends basket','with tax IDs','per line']],5:[4,['Passes tax IDs','through to','Berkeley']],6:[5,['Calculates tax','(own engine);','approves items']]}),n:'Tender Retail does no tax calculation: it passes the POS Application’s tax ID for each line through to Berkeley, whose own tax engine calculates the tax (decision D, resolved). Tax IDs must match Berkeley’s list (decision N).'},
 S08:{s:main({2:[2,['Sends weighed','items (PLU,','kg or lb)']],6:[5,['Checks units','against the','formulary']]})},
 S40:{s:[c('40a',1,['Scans milk $12,','returns chocolate','$5']),op('40b',2,['Nets to a $7','purchase; sends','basket']),...m([3,5]),c('40c',5,['Approves milk','($12 eligible)']),...m([7,8]),op('40d',4,['Sends FoodRx','payment of $7']),c('40e',6,['Routes the','auth to','Berkeley']),c('40f',5,['Approves $7','(≤ $12','approved)']),op('40g',2,['FoodRx pays $7:','chocolate refund','absorbed']),en(1,['Decision O'])],n:'The $5 refund for a non-FoodRx item lowers the FoodRx charge, so non-FoodRx money ends up in the FoodRx benefit. Proposed: never net a return into a FoodRx transaction.'}};
 
@@ -260,7 +260,7 @@ S38:['Two items combined on one line, balance covers one','The whole line is not
 S09:['Same product on two lines','Each line keeps its own ID and outcome; the POS sends quantity 1 per line.','H',2,'Basket content'],
 S39:['Product not yet classified, or ID in a different format','Not found in the catalogue, so treated as ineligible and paid by the customer.','A',3,'Basket content'],
 S06:['Deposits and eco fees on items','Fees are not approved; fee IDs must match the catalogue file.','O',3,'Basket content'],
-S07:['Taxed eligible items','Tax is part of the FoodRx amount; tax IDs must match the catalogue file.','O',3,'Basket content'],
+S07:['Taxed eligible items','Tender Retail passes tax IDs through; Berkeley calculates the tax with its own engine.','O',3,'Basket content'],
 S08:['Weighed produce (PLU, kg or lb)','PLU and unit must match the catalogue file.','H',3,'Basket content'],
 S40:['Purchase and return netted in one transaction','Eligible purchase, ineligible return: non-FoodRx refund money ends up in the FoodRx benefit.','O',4,'After the sale and returns']};
 const TYL={H:'Happy',A:'Alternate',O:'Open'};
@@ -271,7 +271,7 @@ M:['Combined lines: Berkeley approves or declines a whole line, so a quantity-2 
 N:['Catalogue (APL) file specification: product IDs in the basket must use the same UPC and PLU format as the retailer’s catalogue file. Berkeley to publish the file layout, the productId format, and the fee and tax ID lists.','Berkeley, retailer',[3]],
 A:['Are fees (deposits, eco levies) fundable from FoodRx, and what is the standard fee list?','Berkeley, FoodRx Canada',[3]],
 B:['Who owns the mapping from retailer fee IDs to Berkeley’s fee IDs?','Tender Retail, retailer',[3]],
-D:['Who calculates tax amounts from the POS tax rates, and the rounding rule.','Tender Retail, Berkeley',[3]],
+D:['Tax calculation: Berkeley calculates tax amounts with the tax engine in its own application. The POS Application sends a tax ID per line; Tender Retail passes it through and does no tax calculation. Berkeley’s request still lists `basket_total_tax_amount` as required, so Berkeley to drop or relax that field.','Berkeley',[3],'ok'],
 O:['Purchase and return in one transaction: LCL nets them (e.g. $12 purchase − $5 return = $7). On a plenti card this moves money between refunds and the FoodRx benefit. Proposed: never net a return into a transaction paid with a plenti card.','LCL / POS Application, Tender Retail, Berkeley',[4]],
 E:['Returns: Berkeley is specifying a batch returns feed (SFTP) that links each return to `transaction_id` or `pre_auth_id`, the POS reference and the store, with line detail. Reconcile it with Tender Retail’s refund basket.','Berkeley, Tender Retail, retailer',[4]]};
 
@@ -283,8 +283,8 @@ const TOPICS=[
  caps:['Berkeley returns each line as ELIGIBLE_APPROVED, ELIGIBLE_NOT_APPROVED or INELIGIBLE, with an approved amount that is **all or nothing**.','**S38**: two milks on one line and a balance that covers one, so neither is approved. Sent as two lines, one would be.','**S09**: the POS sends one item per line today, which avoids the problem.'],
  asks:[['Does Berkeley accept both combined and separate lines? Can part of a line be approved?','Berkeley'],['How are weighed items (kg or lb) treated when the balance covers only part of the weight?','Berkeley'],['Does the POS ever combine lines (multi-buys, scale items, linked deposits)?','POS Application (Sweda)']]},
 {n:3,id:'t3',short:'Product, fee and tax IDs',title:'Product, fee and tax IDs must match the catalogue',q:'What happens when the basket and the catalogue file don’t use the same identifiers?',scen:['S39','S06','S07','S08'],decs:['N','A','B','D'],
- caps:['The retailer sends its catalogue to Berkeley by SFTP (full file at launch, then daily or weekly deltas). Berkeley classifies it; **unmapped products are ineligible**.','**S39**: a new product not yet classified, or an ID sent in a different format (UPC length, check digit, PLU), is treated as ineligible and the customer pays for it.','**S06, S07, S08**: fee IDs, tax IDs, PLUs and units must match the catalogue file.'],
- asks:[['Publish the exact productId format (UPC length, check digit, leading zeros, PLU) and the fee and tax ID lists.','Berkeley'],['Confirm the catalogue file and the basket use the same identifiers. How quickly is a new product classified after its delta lands?','Retailer, Berkeley'],['Are fees fundable from FoodRx, and who maps retailer fee IDs? (A, B)','FoodRx Canada, Berkeley, Tender Retail'],['Who calculates tax amounts, and the rounding rule? (D)','Tender Retail, Berkeley']]},
+ caps:['The retailer sends its catalogue to Berkeley by SFTP (full file at launch, then daily or weekly deltas). Berkeley classifies it; **unmapped products are ineligible**.','**S39**: a new product not yet classified, or an ID sent in a different format (UPC length, check digit, PLU), is treated as ineligible and the customer pays for it.','**S06, S07, S08**: fee IDs, tax IDs, PLUs and units must match the catalogue file.','**Tax**: the POS Application sends a tax ID per line; Tender Retail passes it through; **Berkeley calculates the tax** with its own engine (decision D, resolved).'],
+ asks:[['Publish the exact productId format (UPC length, check digit, leading zeros, PLU) and the fee and tax ID lists.','Berkeley'],['Confirm the catalogue file and the basket use the same identifiers. How quickly is a new product classified after its delta lands?','Retailer, Berkeley'],['Are fees fundable from FoodRx, and who maps retailer fee IDs? (A, B)','FoodRx Canada, Berkeley, Tender Retail'],['Berkeley’s tax engine replaces `basket_total_tax_amount` in the request: drop the field or make it optional? (D)','Berkeley']]},
 {n:4,id:'t4',short:'Purchase and return netting',title:'A purchase and a return netted into one transaction',q:'What happens when LCL nets a return against a purchase paid with a plenti card?',scen:['S40'],decs:['O','E'],
  caps:['Tender Retail treats a purchase basket and a refund basket (“the set of items being returned”) as separate transactions, so a netted basket has **no defined shape**.','**S40**: $12 of milk bought, $5 of chocolate returned, netted to $7. The plenti card pays $7, so the $5 refund stays in the benefit.','S40 is one of four combinations; the table in topic 4 shows all four.'],
  asks:[['Can netting be blocked when a plenti card is tendered, so the return runs as its own refund? (O)','LCL / POS Application'],['How does a refund basket from Tender Retail line up with Berkeley’s returns feed? (E)','Berkeley, Tender Retail'],['Which combinations above need their own process map?','All']],
@@ -306,8 +306,8 @@ $('topnav').innerHTML=SECTIONS.map((s,i)=>`<a href="#${s[0]}">${i}. ${esc(s[1])}
 const scRows=ids=>`<div class="sc">${ids.map(id=>`<div><span class="id">${id}</span><span class="nm">${esc(SC[id][0])}<span class="oc">${esc(SC[id][1])}</span></span><span class="ty ${SC[id][2]}">${TYL[SC[id][2]]}</span><button class="rf" data-flow="${id}">Flow ↗</button></div>`).join('')}</div>`;
 const slides=[
 `<div class="bar"></div><div class="top"><span>plenti integration</span><span>Team review</span></div>
- <h3>Four topics, nine scenarios, eight decisions</h3><p class="sub">Raised against the solution architecture. Each needs a decision from Tender Retail, Berkeley, the POS team or the retailer before build.</p>
- <div style="display:flex;gap:28px;flex-wrap:wrap;margin:6px 0"><div><div class="big">4</div><small style="color:#9aa0a8">topics</small></div><div><div class="big">9</div><small style="color:#9aa0a8">scenarios</small></div><div><div class="big">8</div><small style="color:#9aa0a8">open decisions</small></div></div>
+ <h3>Four topics, nine scenarios, seven open decisions</h3><p class="sub">Raised against the solution architecture. Each needs a decision from Tender Retail, Berkeley, the POS team or the retailer before build.</p>
+ <div style="display:flex;gap:28px;flex-wrap:wrap;margin:6px 0"><div><div class="big">4</div><small style="color:#9aa0a8">topics</small></div><div><div class="big">9</div><small style="color:#9aa0a8">scenarios</small></div><div><div class="big">7</div><small style="color:#9aa0a8">open decisions</small></div></div>
  <div class="tiles">${TOPICS.map((t,i)=>`<button class="tile" data-go="${i+1}"><span class="n">Topic ${t.n}</span><b>${esc(t.title)}</b><small>${t.scen.join(' · ')} · Decision ${t.decs.join(', ')}</small></button>`).join('')}</div>`,
 ...TOPICS.map(t=>`<div class="bar"></div><div class="top"><span>Topic ${t.n} of 4</span><span>${t.scen.length} scenario${t.scen.length>1?'s':''}</span></div>
  <h3>${esc(t.title)}</h3><p class="sub">${esc(t.q)}</p>
@@ -343,7 +343,7 @@ $('topics').addEventListener('input',e=>{if(e.target.classList.contains('notes')
 $('topics').addEventListener('click',e=>{const f=e.target.closest('[data-flow]');if(f){fromTopic=f.dataset.t;fromSlide=null;openFlow(f.dataset.flow);}});
 
 /* ---------- decisions ---------- */
-$('dlist').innerHTML=Object.entries(DECS).map(([k,d])=>`<div id="d-${k}"><span class="k">${k}</span><span>${md(d[0])}<small>Owners: ${esc(d[1])} · Topic ${d[2].map(n=>`<a href="#t${n}">${n}</a>`).join(', ')}</small></span><span class="tag open">Open</span></div>`).join('');
+$('dlist').innerHTML=Object.entries(DECS).map(([k,d])=>`<div id="d-${k}"><span class="k">${k}</span><span>${md(d[0])}<small>Owners: ${esc(d[1])} · Topic ${d[2].map(n=>`<a href="#t${n}">${n}</a>`).join(', ')}</small></span>${d[3]==='ok'?'<span class="tag ok">Resolved</span>':'<span class="tag open">Open</span>'}</div>`).join('');
 
 /* ---------- flows ---------- */
 const ORDER=['MAIN',...TOPICS.flatMap(t=>t.scen)];

@@ -142,7 +142,7 @@ a{color:var(--ink)}a:focus-visible,summary:focus-visible,button:focus-visible{ou
 <div><b>1 tap</b><span>plenti card read once</span></div>
 <div><b>300 s</b><span>Berkeley hold window</span></div>
 <div><b>3</b><span>Berkeley touchpoints: pre-approval, cancellation, network auth</span></div>
-<div><b>15</b><span>open decisions</span></div>
+<div><b>23</b><span>open decisions</span></div>
 </div>
 </section>
 
@@ -201,7 +201,7 @@ a{color:var(--ink)}a:focus-visible,summary:focus-visible,button:focus-visible{ou
 
 <section id="catalogue">
 <h2><span class="no">6</span>Scenario catalogue</h2>
-<p class="lede">All 42 scenarios, happy and alternate, in nine buckets. One slide per bucket; links open the matching process map.</p>
+<p class="lede">All 65 scenarios, happy and alternate, in eleven buckets. One slide per bucket; links open the matching process map.</p>
 <div class="deckbar"><button type="button" id="dPrev" aria-label="Previous slide">← Prev</button><span class="count" id="dCount" aria-live="polite">1 / 11</span><button type="button" id="dNext" aria-label="Next slide">Next →</button><span class="sp"></span><button type="button" id="dAll" aria-pressed="false">Show all slides</button></div>
 <nav class="deckidx" id="dIdx" aria-label="Catalogue slides"></nav>
 <div class="deck" id="deck" tabindex="0" aria-label="Scenario catalogue slides, use left and right arrow keys"></div>
@@ -449,7 +449,7 @@ const DECS=[
 ['B','Who owns the mapping from retailer fee IDs to Berkeley’s fee IDs?','Tender Retail, retailer','open'],
 ['C','Store identity: the retailer sends a store identifier feed over SFTP that maps each `store.store_id` to acquirer merchant data. Format still to agree.','Retailer, Berkeley','open'],
 ['D','Tax calculation: Berkeley calculates tax amounts with the tax engine in its own application. The POS Application sends a tax ID per line; Tender Retail passes it through to Berkeley and does no tax calculation. Berkeley’s request still lists `basket_total_tax_amount` as required, so Berkeley to drop or relax that field.','Berkeley','ok'],
-['E','Returns: Berkeley is specifying a batch returns feed (SFTP) that links each return to `transaction_id` or `pre_auth_id`, the POS reference and the store, with line detail. Reconcile it with Tender Retail’s refund basket.','Berkeley, Tender Retail, retailer','open'],
+['E','Returns: Berkeley is specifying a batch returns feed (SFTP) that links each return to `transaction_id` or `pre_auth_id`, the POS reference and the store, with line detail. Reconcile it with Tender Retail’s refund basket. Also covers refund allocation across tenders, returns without a receipt and exchanges (S62–S65).','Berkeley, Tender Retail, retailer','open'],
 ['F','Timeouts: behaviour is defined (no offline mode; on timeout no hold, sale continues on another tender). Response-time and timeout thresholds, and the rule for a network timeout after pre-approval, to agree in the deep dive.','Tender Retail, Berkeley','open'],
 ['G','How decline reasons, including match failure, reach Sweda and the cashier.','Tender Retail','open'],
 ['H','Discount after pre-approval: lower auth (Berkeley) or void and restart (Tender Retail)?','Tender Retail, Berkeley','open'],
@@ -460,7 +460,15 @@ const DECS=[
 ['N','APL file specification: product IDs come from the retailer’s own catalogue file, so the basket must send the same UPC and PLU format. Berkeley to provide the file layout and the fee and tax ID vocabularies.','Berkeley, retailer','open'],
 ['P','PAR from a custom EMV tag: confirm the PIN pad and Tender Retail can read it, and any terminal configuration needed.','Tender Retail, Berkeley','open'],
 ['Q','Field names: the kickoff deck uses snake_case (`transaction_id`, `pre_auth_id`); the earlier guideline used camelCase. Confirm in the integration specification.','Berkeley','open'],
-['O','Purchase and return in one transaction: LCL nets them (e.g. $12 purchase − $5 return = $7). On a plenti card this lets non-FoodRx refund money enter the FoodRx benefit, or the reverse. Proposed: never net a return into a FoodRx transaction.','LCL / Sweda, Tender Retail, Berkeley','open'],
+['O','Purchase and return in one transaction: LCL nets them (e.g. $12 purchase − $5 return = $7). On a plenti card this lets non-FoodRx refund money enter the FoodRx benefit, or the reverse. Proposed: never net a return into a FoodRx transaction.','LCL / Sweda, Tender Retail, Berkeley','open'],,
+['R','Promotions in the basket: how coupons, buy-one-get-one, bundles, basket-level promotions and coupons worth more than the item appear in the basket (net line prices, $0 lines, no negative lines, how a basket-level discount is spread across eligible and ineligible lines).','POS Application (Sweda), Tender Retail, Berkeley','open'],
+['T','PC Optimum points redemption: a discount spread across lines (lowers the FoodRx amount) or a tender after FoodRx (pays the ineligible items)?','LCL / POS Application, FoodRx Canada','open'],
+['U','Loyalty taps: Tender Retail must tell a PC Optimum or PC Financial loyalty tap from a payment tap and only start the FoodRx flow for a plenti BIN. Confirm tap order for PC Financial cards used once or twice.','Tender Retail, LCL / POS Application','open'],
+['V','Balance inquiry: neither spec has one. Does Berkeley offer it, and through which path (Tender Retail, PIN pad, receipt)?','Berkeley, Tender Retail','open'],
+['W','PIN retries: does a wrong PIN release the hold (today) or keep it for a retry within 300 s? Who enforces the try limit and blocks the card?','Berkeley, payment network','open'],
+['X','Tax jurisdiction: Berkeley’s tax engine should use the store’s province (from `store.store_id` and the store feed), not the card’s.','Berkeley','open'],
+['Y','Changes after FoodRx is paid: which changes need a reversal? Proposed: removing only unpaid ineligible items keeps the FoodRx payment; suspending a sale cancels the hold (`CUSTOMER_CANCEL`) and resuming adjudicates again.','Tender Retail, Berkeley, POS Application','open'],
+['Z','Recovery after a POS crash or power loss once FoodRx is paid: Tender Retail detects and reverses the orphan payment on restart, or the store reconciles it.','Tender Retail, POS Application, Berkeley','open'],
 ['K','Tender Retail is the Provider that calls Berkeley directly.','Tender Retail','ok']];
 $('decs').innerHTML=DECS.map(d=>`<tr><td><strong>${d[0]}</strong></td><td>${md(d[1])}</td><td>${esc(d[2])}</td><td><span class="tag ${d[3]}">${d[3]==='conf'?'Conflict':d[3]==='ok'?'Resolved':'Open'}</span></td></tr>`).join('');
 
@@ -495,45 +503,70 @@ const B=[
 ['S08','Weighed produce (PLU, kg or lb)','PLU and unit must match the APL file.','H','Main flow'],
 ['S09','Same product on two lines','Each line keeps its own ID and outcome; Sweda sends quantity 1 per line.','H','Main flow'],
 ['S38','Two items combined on one line, balance covers one','Whole line not approved; both items fall to the second tender.','O','Decision M'],
-['S39','Product not yet classified (or ID mismatch)','Treated as ineligible until Berkeley classifies it from the catalogue feed.','A','Decision N']]],
+['S39','Product not yet classified (or ID mismatch)','Treated as ineligible until Berkeley classifies it from the catalogue feed.','A','Decision N'],
+['S56','Card issued in another province','Berkeley taxes at the store’s province (e.g. NL), not the card’s (ON).','O','Decision X']]],
+['Promotions and discounts','Coupons and promotions that change line prices before Total.',[
+['S43','Coupons and loyalty discounts before Total','Discounts net into each line’s price, so FoodRx pays the discounted price.','O','Decision R'],
+['S44','Basket-level promotion (spend $50, get $10)','No basket-level discount in the API; the POS must spread it across lines.','O','Decision R'],
+['S45','Buy one get one, and bundles made or broken','Free item sent as a $0 line; a basket change re-prices the bundle (S29, map D).','O','Decision R'],
+['S46','Bundle mixing eligible and ineligible items','Proposed: send the components with the price split, so the food part can be approved.','O','Decision R'],
+['S47','Coupon worth more than the item','Proposed: cap the line at $0; no negative lines.','O','Decision R']]],
+['Loyalty (PC Optimum and PC Financial)','Loyalty taps and points around the plenti tap.',[
+['S48','PC Optimum card tapped before plenti','Loyalty tap, not a payment; points earned on the full purchase.','O','Decision U'],
+['S49','PC Optimum points redeemed','Discount or tender? Decides whether points or FoodRx pay for the food.','O','Decision T'],
+['S50','PC Financial card for loyalty and payment (tap once or twice)','Tender Retail must not treat the loyalty tap as a payment.','O','Decision U']]],
 ['Card tap','Everything that happens when the card meets the PIN pad.',[
 ['S10','plenti card tapped once','Tender Retail recognizes it and runs the FoodRx flow.','H','Main flow'],
 ['S11','plenti card inserted or swiped','Same flow as a tap.','H','Main flow'],
 ['S12','Regular card tapped instead','Standard purchase; no FoodRx check.','A','Standard checkout'],
 ['S13','Card can’t be read','PIN pad asks to tap again (existing handling).','A','Existing terminal flow'],
-['S14','Lost, stolen or inactive plenti card','FoodRx payment declined; hold released.','A','Map B']]],
+['S14','Lost, stolen, expired, inactive or unrecognised plenti card','FoodRx payment declined; hold released.','A','Map B'],
+['S54','Balance inquiry','No sale; Berkeley returns the plenti balance. Path not in either spec.','O','Decision V']]],
 ['PIN and verification','Customer verification on the plenti card.',[
 ['S15','PIN required and entered','Payment continues.','H','Main flow'],
 ['S16','Wrong PIN','FoodRx payment declined; hold released.','A','Map B'],
-['S17','Customer takes too long at the PIN pad','Hold expires after 300 s; checkout restarts.','A','Map F']]],
+['S17','Customer takes too long at the PIN pad','Hold expires after 300 s; checkout restarts.','A','Map F'],
+['S55','Wrong PIN, then retry or card blocked','Proposed: keep the hold for a retry; after the try limit the card is blocked (map B).','O','Decision W']]],
 ['FoodRx payment','The plenti card payment through the payment network and Berkeley.',[
-['S18','Payment matches the hold','Approved and captured.','H','Main flow'],
+['S18','Payment matches the hold','Approved and captured. The 300 s hold stops the balance changing in between.','H','Main flow'],
 ['S19','Payment above the approved amount','Declined as a mismatch.','A','Map B'],
 ['S20','Discount applied after approval','Berkeley accepts a lower payment; Tender Retail says void and restart.','O','Decision H'],
 ['S21','Payment sent after the hold expired','Declined; funds already released.','A','Map F'],
-['S22','Network doesn’t answer the plenti payment','No offline approval; sale moves to another tender. Reversal rule to confirm.','O','Decision F'],
+['S22','Network doesn’t answer the plenti payment','No offline approval; sale moves to another tender. Reversal and safe-retry rule (no double charge) to confirm.','O','Decision F'],
 ['S41','Second plenti card pays the remaining eligible items','Card 1’s balance ran out; Tender Retail sends only the unpaid items, and card 2 pays the eligible ones.','O','Decision L']]],
 ['Paying for ineligible items','Paying for what FoodRx doesn’t cover.',[
-['S23','Remainder paid by card','Second card authorized; sale closes.','H','Main flow'],
+['S23','Remainder paid by card','Credit, debit or gift card authorized; sale closes.','H','Main flow'],
 ['S24','Remainder paid in cash','Cashier takes cash; steps 15–16 skipped.','H','Main flow'],
 ['S25','Second card declined, pays another way','Back to step 14.','A','Map C'],
 ['S26','Second card declined, can’t pay','FoodRx payment reversed; sale cancelled.','A','Map C'],
-['S37','Second tender is another plenti card, only ineligible items left','Tender Retail sends only the unpaid items; Berkeley declines card 2 (none eligible); customer pays another way.','O','Decision L']]],
+['S37','Second tender is another plenti card, only ineligible items left','Tender Retail sends only the unpaid items; Berkeley declines card 2 (none eligible); customer pays another way.','O','Decision L'],
+['S51','Remainder split across several tenders','e.g. debit then cash; standard POS multi-tender. FoodRx unaffected.','H','Main flow'],
+['S52','Second tender times out, result unknown','FoodRx payment stands; second card reversed under existing handling; customer pays another way.','A','Map C'],
+['S53','Can’t pay the amount due; removes ineligible items','Proposed: FoodRx payment stands, since it paid none of them; amount due drops.','O','Decision Y']]],
 ['Changes and cancellations','When the basket or the customer’s mind changes.',[
 ['S27','Item added or removed after FoodRx paid','FoodRx payment reversed; restart at step 2.','A','Map D'],
 ['S28','Customer cancels before paying','Cancellation releases the hold.','A','Map E'],
-['S29','Basket resubmitted before paying','Cancellation with reason NEW_BASKET.','A','Map E'],
-['S30','Cancel after the hold expired','Berkeley replies ALREADY_EXPIRED; nothing to release.','A','Map E']]],
+['S29','Basket resubmitted before paying (correction, substitution, repricing, age check)','Cancellation with reason NEW_BASKET.','A','Map E'],
+['S30','Cancel after the hold expired','Berkeley replies ALREADY_EXPIRED; nothing to release.','A','Map E'],
+['S57','Whole sale voided after FoodRx paid (incl. manager override)','FoodRx payment reversed; hold released; sale voided.','A','Map D'],
+['S58','Sale suspended and resumed','Proposed: cancel the hold on suspend; adjudicate again on resume.','O','Decision Y']]],
 ['Availability and retries','Timeouts, retries and the same card in two places.',[
 ['S31','Berkeley doesn’t respond','No hold placed; sale continues on another tender (no offline mode).','A','Map G'],
 ['S42','Store or POS offline','plenti can’t be taken offline (no SAF); customer pays another way.','A','No offline mode'],
 ['S32','Pre-approval sent twice','Same result returned; no second hold.','A','Main flow'],
 ['S33','Same card at two lanes at once','Matching rule not confirmed.','O','Decision J'],
-['S34','Reversal arrives after settlement','No unwind possible.','O','Decision I']]],
+['S34','Reversal arrives after settlement','No unwind possible.','O','Decision I'],
+['S59','Tender Retail unavailable','No card payments at the lane, plenti included; customer pays cash.','A','Map G'],
+['S60','POS crashes or loses power after FoodRx approval','FoodRx paid but sale never closed: orphan payment to reverse or reconcile.','O','Decision Z']]],
 ['After the sale and returns','Receipt, returns and mixed transactions.',[
 ['S35','Receipt shows FoodRx items and savings','Printed at step 17.','H','Main flow'],
 ['S36','Customer returns a plenti-paid item','Card credit plus a batch returns feed restores the balance. Spec in draft.','O','Decision E'],
-['S40','Purchase and return netted in one transaction','Non-FoodRx refund money can enter the FoodRx benefit.','O','Decisions O, E']]]];
+['S40','Purchase and return netted in one transaction','Non-FoodRx refund money can enter the FoodRx benefit.','O','Decisions O, E'],
+['S61','Receipt printer fails after approval','Sale and FoodRx payment complete; receipt reprinted.','H','Main flow'],
+['S62','Refunds: full, partial, ineligible, mixed or split tender','Which tender gets what back. Proposed: plenti-paid eligible items to plenti, the rest to the original tender.','O','Decision E'],
+['S63','Return without a receipt','Nothing links the item to the sale, so Berkeley can’t restore the benefit.','O','Decision E'],
+['S64','Exchange','Proposed: a refund (S62) plus a new sale, never netted (S40).','O','Decisions E, O'],
+['S65','Return straight after the sale','Void (reversal) before settlement, or refund after it?','O','Decisions E, I']]]];
 const ALL=B.flatMap(b=>b[2]);const cnt=t=>ALL.filter(s=>s[3]===t).length;const N=B.length+2;
 const top=i=>`<div class="bar"></div><div class="top"><span>FoodRx · Scenario catalogue</span><span>${String(i).padStart(2,'0')} / ${String(N).padStart(2,'0')}</span></div>`;
 const ref=r=>{const m=/^Map ([A-G])$/.exec(r);if(m)return `<button type="button" class="rf" data-map="${m[1]}">${esc(r)} ↗</button>`;if(r==='Main flow')return `<button type="button" class="rf" data-go="journey">${esc(r)} ↗</button>`;if(/^Decision/.test(r))return `<button type="button" class="rf" data-go="decisions">${esc(r)} ↗</button>`;return `<span class="rf static">${esc(r)}</span>`;};
@@ -586,6 +619,29 @@ S16:{s:alt('B',{B2:[5,['Declines:','wrong PIN']]})},
 S17:{s:alt('F')},
 S18:{s:main({11:[5,['Matches the','payment to','its hold']]})},
 S19:{s:alt('B',{B2:[5,['Declines: above','the approved','amount']]})},
+S43:{s:main({1:[1,['Scans items','and coupons;','presses Total']],2:[2,['Nets discounts','into line','prices'],'open'],6:[5,['Adjudicates on','discounted','prices']]}),n:'Store, digital and manufacturer coupons and loyalty discounts lower each line’s subtotal before the basket leaves the POS, so FoodRx pays the discounted price. A manufacturer coupon taken as a tender instead would leave the FoodRx amount unchanged (decision R).'},
+S44:{s:main({1:[1,['Basket hits','spend $50:','$10 off']],2:[2,['Spreads $10','across lines;','sends basket'],'open'],6:[5,['Adjudicates on','spread prices']]}),n:'The basket API has no basket-level discount, so the POS spreads it across lines. Spread over eligible lines only, FoodRx pays less; spread in proportion over all lines, the effect is neutral. Rule to agree (decision R).'},
+S45:{s:main({1:[1,['Scans buy one,','get one free']],2:[2,['Sends free item','as a $0 line'],'open'],6:[5,['Adjudicates;','$0 line','approves $0']]}),n:'If an item is added or removed, the promotion is re-priced and the basket changes: before payment see S29, after FoodRx is paid see map D (S27).'},
+S46:{s:main({1:[1,['Scans a bundle:','food + non-food']],2:[2,['Splits bundle','price across','components'],'open'],6:[5,['Approves the','food lines only']]}),n:'Sent as one line, a bundle has one product ID, so it is all eligible or all ineligible. Sending its components with the price split lets Berkeley approve the food part (decision R).'},
+S47:{s:main({1:[1,['Coupon exceeds','item price']],2:[2,['Caps the line','at $0 (no','negative line)'],'open']}),n:'A negative line would lower the FoodRx amount below the value of the food. Proposed: cap each line at $0 and drop the excess (decision R).'},
+S48:{s:[...m([1,3]),c('48a',0,['Taps PC','Optimum card','first']),op('48b',4,['Loyalty card,','not payment:','no FoodRx flow']),c('48c',3,['Prompts for','payment card']),...m([4,16]),c(17,2,['Closes sale;','points on full','purchase']),MS[18]],n:'Points are earned on the whole purchase, including the FoodRx-paid part. Tender Retail must recognise a loyalty tap and not start the FoodRx flow on it (decision U).'},
+S49:{s:[MS[1],c('49a',0,['Taps PC','Optimum card']),c('49b',0,['Redeems $10','of points']),op('49c',2,['Applies points:','discount or','tender?']),...m([2,18])],n:'As a discount spread across lines, points lower the FoodRx amount, so points pay for food the benefit would have paid. As a tender after FoodRx, FoodRx pays first and points pay the ineligible items (decision T).'},
+S50:{s:[...m([1,13]),c(14,0,['Taps PC','Financial card','(loyalty + pay)']),op('50a',4,['Loyalty noted;','sends card','payment']),...m([16,18])],n:'Tap once: the PC Financial card, tapped after plenti, counts for loyalty and pays the remainder. Tap twice: it is also tapped before plenti for loyalty only, and Tender Retail must not treat that first tap as a payment. Points on the full purchase (decision U).'},
+S51:{s:[...m([1,13]),c(14,0,['Pays part','by debit']),c(15,4,['Sends debit','payment']),c(16,6,['Authorizes','debit']),c('16a',2,['Shows the rest','still due']),c('16b',0,['Pays the rest','in cash']),c('16c',1,['Takes the','cash']),MS[17],MS[18]],n:'FoodRx is unaffected; the remaining tenders are standard POS multi-tender. A gift card works the same way as debit.'},
+S52:{s:[...m([1,15]),c('52a',6,['No response','on the','second card']),c('52b',4,['Times out;','reverses the','second card']),c('52c',2,['Shows amount','still due']),c('52d',0,['Pays another','way']),MS[17],MS[18]],n:'The FoodRx payment stands; only the second card is reversed under existing card-timeout handling. If the customer can’t pay another way, map C applies (FoodRx reversed).'},
+S53:{s:[...m([1,13]),c('53a',0,['Can’t pay;','removes the','ineligible items']),c('53b',1,['Voids those','items']),op('53c',2,['FoodRx payment','stands; amount','due drops']),MS[17],MS[18]],n:'Map D reverses FoodRx on any basket change. Proposed: removing only unpaid ineligible items keeps the FoodRx payment, which paid for none of them (decision Y).'},
+S54:{s:[c('54a',0,['Asks for','plenti balance']),c('54b',1,['Starts balance','inquiry']),op('54c',3,['Prompts tap']),c('54d',0,['Taps plenti','card']),op('54e',4,['Asks Berkeley','for balance']),op('54f',5,['Returns','balance']),op('54g',2,['Shows or prints','balance']),en(1,['Ends: no sale','(decision V)'])],n:'Neither Tender Retail’s nor Berkeley’s spec defines a balance inquiry (decision V).'},
+S55:{s:[...m([1,10]),op('55a',5,['Declines: wrong','PIN; keeps','hold']),c('55b',3,['Asks for PIN','again']),c('55c',0,['Enters the','right PIN']),c('55d',4,['Sends payment','again']),c('55e',6,['Routes the','auth again']),c('55f',5,['Matches hold;','approves']),...m([12,18])],n:'Today a wrong PIN declines and releases the hold (S16), so a retry needs a new adjudication. Proposed: keep the hold for a retry within 300 s. After the try limit the card is blocked and map B applies (decision W).'},
+S56:{s:main({4:[0,['Taps a card','issued in ON','(store in NL)']],5:[4,['BIN validated;','items, tax IDs,','store ID']],6:[5,['Taxes at the','store’s province','(NL)'],'open']}),n:'Tax follows the store, not the card. Berkeley’s tax engine needs the store’s province, from `store.store_id` and the store feed (decision X).'},
+S57:{s:[...m([1,13]),c('57a',0,['Decides not','to buy']),c('57b',1,['Voids the sale','(manager','override)']),c('57c',2,['Voids the','FoodRx payment']),c('57d',4,['Reverses the','FoodRx payment']),c('57e',6,['Reverses; funds','back to card']),c('57f',5,['Releases','the hold']),en(2,['Ends: sale','voided'])],n:'Same path as map D, but the sale ends instead of restarting. A manager override is POS-only and doesn’t change the FoodRx steps.'},
+S58:{s:[...m([1,6]),c('58a',1,['Suspends','the sale']),op('58b',4,['Cancels hold:','CUSTOMER_','CANCEL']),op('58c',5,['Releases','the hold']),c('58d',1,['Later: resumes','the sale']),c('58e',2,['Sends the','basket again']),...m([3,18])],n:'The 300 s hold won’t outlast a suspended sale. Proposed: cancel the hold on suspend and adjudicate again on resume (decision Y). Without the cancel, the hold expires on its own (map F).'},
+S59:{s:[...m([1,2]),c('59a',4,['Unavailable']),c('59b',2,['Card payments','unavailable']),c('59c',1,['Asks for cash']),c('59d',0,['Pays in cash']),en(2,['Ends: no FoodRx','(no offline','mode)'])],n:'Tender Retail carries every card payment at the lane, so plenti and other cards stop together.'},
+S60:{s:[...m([1,11]),op('60a',2,['Crashes before','closing the','sale']),op('60b',2,['Restarts; sale','not recorded']),op('60c',4,['Reverses the','orphan FoodRx','payment']),op('60d',5,['Restores the','balance']),en(1,['Decision Z'])],n:'The FoodRx payment was approved and captured, but the sale never closed or reached the transaction log. Tender Retail detects the orphan payment on restart and reverses it, or the store reconciles it (decision Z). Covers power loss too.'},
+S61:{s:[...m([1,16]),c(17,2,['Closes sale;','printer fails']),c('17a',1,['Fixes printer;','reprints']),MS[18]],n:'The sale and the FoodRx payment are complete and logged; only the receipt is reprinted.'},
+S62:{s:[...m([1,18]),c('62a',0,['Later: returns','some items']),c('62b',1,['Starts a','return']),op('62c',2,['Splits refund:','plenti vs other','tenders']),op('62d',4,['Refunds each','tender']),op('62e',5,['Credits benefit','via returns','feed']),en(1,['Decision E'])],n:'Full and partial refunds, ineligible items, mixed baskets and split-tender sales all need a rule for which tender gets what back. Proposed: plenti-paid eligible items go back to plenti, everything else to its original tender (decision E). Refunds are outside Berkeley’s MVP.'},
+S63:{s:[c('63a',0,['Returns an item','without receipt']),c('63b',1,['Looks up the','sale: none','found']),op('63c',2,['Refunds as','store credit','or cash?']),op('63d',5,['Can’t restore','the benefit','(no link)']),en(1,['Decision E'])],n:'Without the original sale, the returns feed can’t link the item to a `transaction_id` or `pre_auth_id`, so Berkeley can’t restore the benefit. A policy refund in cash would pay benefit-funded food back as cash (decision E).'},
+S64:{s:[c('64a',0,['Exchanges','an item']),c('64b',1,['Returns old,','scans new']),op('64c',2,['Refund + new','sale, not','netted']),en(1,['Decisions E, O'])],n:'Netting the return against the new item is S40. Proposed: run the return as a refund (S62) and the new item as a new sale (main flow).'},
+S65:{s:[...m([1,18]),c('65a',0,['Returns an item','minutes later']),op('65b',1,['Void or','refund?']),op('65c',4,['Void: reverses','the FoodRx','payment']),op('65d',5,['Restores the','balance']),en(1,['Decisions E, I'])],n:'Before settlement a reversal restores the benefit at once; after settlement only a refund works (S34, S36). Rule to agree (decisions E, I).'},
 S20:{s:[...m([1,6]),op('20a',1,['Applies a','discount']),op('20b',2,['Updates the','total']),op('20c',4,['Sends a lower','FoodRx','payment']),op('20d',6,['Routes the','lower auth to','Berkeley']),op('20e',5,['Approves','(≤ approved','amount)']),...m([12,18])],n:'This is Berkeley’s rule (decision H). If Tender Retail’s rule applies instead, the flow follows map D (void and restart).'},
 S21:{s:alt('F')},
 S22:{s:[...m([1,9]),op('22a',6,['No response']),op('22b',4,['Times out;','reverses the','payment']),op('22c',5,['Releases','the hold']),op('22d',2,['Shows payment','failed']),en(1,['Another tender','(reversal rule','to confirm)'])],n:'plenti has no offline approval (Berkeley kickoff deck), so the sale moves to another tender. Whether Tender Retail reverses or lets the 300 s hold expire is still to confirm.'},

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Options paper: second plenti card (S41)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: a crisp architecture document: conclusion first, tables over prose.
+   IDEA: a well-set engineering spec sheet with a numbered contents rail.
+   PICTURE: one context diagram of the lane, Tender Retail, network and Berkeley, interfaces numbered.
+   COLOUR and TYPE: white sheet on aluminium, black ink, one orange accent; Geist and Geist Mono.
+   LAYOUT: sticky contents rail left (wide), single reading column, appendices folded. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#121315);--paper:light-dark(#fff,#1a1c1f);--ink:light-dark(#111214,#e9eaec);--mut:light-dark(#5d6168,#9aa0a8);--line:light-dark(#d6d9dd,#30333a);--acc:#ff4f00;--accs:light-dark(#fff0e8,#3a1d10);--band:light-dark(#f5f6f7,#202328);--ok:light-dark(#1f7a3a,#6fcf8f);--hl:light-dark(#fff3c4,#3b3315)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.shell{max-width:1380px;margin:0 auto;padding:clamp(16px,3vw,40px) max(2vw,12px);display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.shell{grid-template-columns:150px minmax(0,1fr)}}
+.rail{position:sticky;top:20px;align-self:start;display:none}
+@media(min-width:1000px){.rail{display:block}}
+.rail a{display:block;color:var(--mut);text-decoration:none;font-size:12.5px;line-height:1.35;padding:5px 8px;border-left:2px solid var(--line)}
+.rail a:hover{color:var(--ink)}
+.rail a.on{color:var(--ink);border-left-color:var(--acc);font-weight:500}
+.rail .ext{margin-top:16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--paper)}
+nav.top{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding-bottom:4px}
+nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;border:1px solid var(--line);border-radius:16px;padding:6px 12px;background:var(--paper)}
+@media(min-width:1000px){nav.top{display:none}}
+main{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(20px,4vw,52px)}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0 0 8px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.meta{color:var(--mut);font-size:14px;margin:0 0 22px}
+h2{font-size:24px;margin:0 0 6px;font-weight:600;display:flex;gap:10px;align-items:baseline}
+h2 .no{font:500 14px "Geist Mono",monospace;color:var(--acc)}
+section{padding-top:38px;margin-top:38px;border-top:1px solid var(--line)}
+.lede{color:var(--mut);margin:0 0 16px;max-width:72ch}
+p{max-width:72ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:18px 0 4px}
+.facts div{background:var(--paper);padding:14px 16px}
+.facts b{display:block;font-size:26px;line-height:1.1;font-weight:600}
+.facts span{font-size:13px;color:var(--mut)}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:6px;max-width:72ch}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:13px;color:var(--mut);background:var(--band)}
+code{font:13px "Geist Mono",monospace;background:var(--band);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;border:1px solid var(--line);white-space:nowrap}
+.tag.open{border-color:var(--acc);color:var(--acc)}.tag.ok{border-color:var(--ok);color:var(--ok)}.tag.conf{border-color:var(--acc);background:var(--accs);color:var(--acc)}
+td.flag{color:var(--acc)}
+.two{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.box{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--paper)}
+.box h3{margin:0 0 8px;font-size:16px}
+.phases{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));counter-reset:st}
+.ph{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--band)}
+.ph h3{margin:0 0 10px;font-size:15px}
+.ph h3 small{display:block;font:500 12px "Geist Mono",monospace;color:var(--acc);margin-bottom:2px}
+.ph ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ph li{counter-increment:st;display:grid;grid-template-columns:24px minmax(0,1fr);gap:6px;font-size:14px;line-height:1.4}
+.ph li::before{content:counter(st);font:500 11px "Geist Mono",monospace;background:var(--ink);color:var(--paper);border-radius:10px;height:20px;display:grid;place-items:center}
+.ph .out{margin-top:10px;font-size:13px;color:var(--mut)}
+.bp{display:grid;grid-template-columns:112px repeat(4,minmax(0,1fr));min-width:720px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+.bp>div{padding:8px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);display:grid;gap:6px;align-content:start}
+.bp>.lane{border-left:0;font-weight:600;font-size:14px;background:var(--band)}
+.bp>.lane small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.bp>.lane.user{background:var(--accs)}
+.bp>.ph{background:var(--band);font-weight:600;font-size:14px}
+.bp>.ph small{display:block;font:500 12px "Geist Mono",monospace;color:var(--acc)}
+.bp>.line{grid-column:1/-1;border-left:0;padding:4px 10px;font:500 12px "Geist Mono",monospace;color:var(--mut);background:repeating-linear-gradient(90deg,var(--mut) 0 6px,transparent 6px 12px) top/100% 1px no-repeat;border-bottom:0}
+.bp>.back{background:light-dark(#fafafa,#17191c)}
+.act{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;font-size:13px;line-height:1.35;border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:var(--paper)}
+.act b{font:500 11px "Geist Mono",monospace;background:var(--ink);color:var(--paper);border-radius:10px;height:20px;display:grid;place-items:center}
+.act.u{border-color:var(--acc)}.act.u b{background:var(--acc);color:#fff}
+.act.sees{font-style:normal}
+.none{font-size:13px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chip{font:14px Geist,sans-serif;min-height:38px;padding:0 12px;border-radius:19px;border:1px solid var(--line);background:var(--paper);color:var(--ink);margin:0;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
+.altinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-bottom:10px}
+.altinfo div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;background:var(--band)}
+.altinfo b{display:block;font-size:12px;color:var(--mut);font-weight:500;margin-bottom:2px}
+.deckidx{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;white-space:nowrap;padding:8px 0 10px;background:var(--paper);scrollbar-width:thin}
+.deckidx button{flex:none;font:13px Geist,sans-serif;min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--paper);color:var(--ink);margin:0;cursor:pointer}
+.deckidx button.home{border-color:var(--acc);font-weight:500}
+.deckidx button[aria-current=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.deckbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.deckbar .count{font:500 13px "Geist Mono",monospace;color:var(--mut);min-width:64px;text-align:center}
+.deckbar button{margin:0}
+.deckbar .sp{flex:1}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;border-radius:14px;scrollbar-width:thin}
+.deck:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.deck.all{display:grid;overflow:visible;gap:18px}
+.slide{flex:0 0 100%;scroll-snap-align:start;min-height:clamp(380px,48vw,500px);background:#16181c;color:#eceef1;border-radius:14px;padding:clamp(18px,3vw,34px);display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.deck.all .slide{min-height:0}
+@media(max-width:700px){.slide{min-height:0}}
+.slide .top{display:flex;justify-content:space-between;font:500 12px "Geist Mono",monospace;color:#9aa0a8}
+.slide h3{margin:0;font-size:clamp(22px,2.6vw,30px);line-height:1.1;font-weight:600;letter-spacing:-.01em}
+.slide .sub{margin:0;color:#b4b9c0;font-size:15px}
+.slide .bar{position:absolute;left:0;top:0;height:5px;width:100%;background:var(--acc)}
+.sc{display:grid;gap:6px;margin-top:2px}
+.sc>div{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;align-items:start;padding:8px 10px;border-radius:8px;background:#1f2228;border:1px solid #2c3038}
+.sc .id{font:500 12px "Geist Mono",monospace;color:#9aa0a8;padding-top:2px}
+.sc .nm{font-weight:600;font-size:14.5px;line-height:1.3}
+.sc .oc{display:block;font-weight:400;color:#b4b9c0;font-size:13px;margin-top:2px}
+.ty{font-size:11.5px;border-radius:10px;padding:2px 8px;white-space:nowrap;border:1px solid}
+.ty.H{color:#6fcf8f;border-color:#2f6b44}.ty.A{color:#ffb08a;border-color:#7a3a1c}.ty.O{color:#16181c;background:#ff4f00;border-color:#ff4f00}
+.rf{font:500 11.5px "Geist Mono",monospace;color:#eceef1;background:#2c3038;border:0;border-radius:6px;padding:3px 8px;min-height:24px;cursor:pointer;white-space:nowrap}
+.rf.static{cursor:default;color:#9aa0a8;background:transparent;padding:3px 0}
+@media(max-width:600px){.sc>div{grid-template-columns:40px minmax(0,1fr)}.sc .ty,.sc .rf{grid-column:2;justify-self:start}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:auto}
+.tile{text-align:left;background:#1f2228;border:1px solid #2c3038;border-radius:10px;padding:12px;color:#eceef1;font:inherit;cursor:pointer;min-height:44px;margin:0}
+.tile:hover{border-color:var(--acc)}
+.tile b{display:block;font-size:14.5px;margin:2px 0 6px}
+.tile small{font:500 11.5px "Geist Mono",monospace;color:#9aa0a8}
+.dots{display:flex;gap:4px;flex-wrap:wrap}.dots i{width:9px;height:9px;border-radius:5px;display:inline-block}
+.dots i.H{background:#6fcf8f}.dots i.A{background:#ffb08a}.dots i.O{background:#ff4f00}
+.big{font-size:clamp(40px,6vw,64px);font-weight:600;line-height:1;letter-spacing:-.02em}
+.legend2{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#b4b9c0}
+.fig{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper)}
+.fig svg{display:block;width:100%;height:auto}
+.fig text{font-family:Geist,sans-serif;fill:var(--ink)}
+details{border:1px solid var(--line);border-radius:10px;margin-top:12px;background:var(--paper)}
+summary{cursor:pointer;padding:12px 16px;font-weight:500;min-height:44px;display:flex;align-items:center}
+details>div{padding:0 16px 16px}
+pre{background:var(--band);border-radius:8px;padding:14px;font:12.5px/1.5 "Geist Mono",monospace;max-height:420px}
+pre,.scroll{overflow-x:auto}
+button{font:500 14px Geist,sans-serif;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);margin-bottom:10px}
+a{color:var(--ink)}a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.foot{font-size:13px;color:var(--mut);margin-top:30px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+
+:root{--sticky:#fff4a8;--stickyb:#d9b92a;--prop:light-dark(#dcf3e2,#1c3a26);--propb:light-dark(#2e9a52,#6fcf8f)}
+.opts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin:6px 0 4px}
+.opt{border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;background:var(--paper);position:relative;overflow:hidden}
+.opt::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--acc)}
+.opt.b::before{background:var(--propb)}
+.opt .k{font:500 12px "Geist Mono",monospace;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.opt h3{margin:4px 0 8px;font-size:19px;line-height:1.25}
+.opt p{margin:0 0 10px;font-size:14.5px}
+.opt ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:4px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.tabs button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:500 14px Geist,sans-serif;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:0 0 10px}
+.legend i{display:inline-block;width:14px;height:11px;border-radius:3px;border:1px solid var(--ink);vertical-align:-1px;margin-right:6px}
+.legend i.c{background:var(--hl)}.legend i.o{background:var(--prop);border:1px dashed var(--propb)}.legend i.e{background:var(--accs);border:1px dashed var(--acc)}.legend i.s{background:#fff4a8;border-color:#d9b92a}
+.cmp td:first-child{font-weight:600;width:20%}
+.cmp td.win{background:light-dark(#eaf7ee,#17301f)}
+.cmp .mk{display:inline-block;font:600 11px "Geist Mono",monospace;color:var(--propb);margin-left:6px}
+.ex td,.ex th{text-align:left}
+.ex td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.st{display:inline-block;font:500 11.5px "Geist Mono",monospace;padding:2px 7px;border-radius:6px;border:1px solid var(--line);white-space:nowrap}
+.st.ap{background:light-dark(#eaf7ee,#17301f);border-color:var(--propb)}
+.st.na{background:var(--hl)}
+.st.in{color:var(--mut)}
+.st.sk{border-style:dashed;color:var(--mut)}
+.rec{border:1px solid var(--propb);background:light-dark(#f2fbf4,#142a1b);border-radius:12px;padding:18px 20px}
+.rec h3{margin:0 0 6px;font-size:18px}
+.rec p{margin:0 0 8px}
+.asks td:first-child{width:22%;font-weight:600}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<div class="shell">
+<nav class="rail" id="rail" aria-label="Contents"></nav>
+<div>
+<nav class="top" id="topnav" aria-label="Contents"></nav>
+<main>
+<h1>Options paper: second plenti card (S41)</h1>
+<p class="meta">FoodRx Canada · decision L · for Tender Retail, Berkeley and the POS Application team · open for discussion</p>
+<p class="lede">When a second plenti card pays for eligible items the first card couldn’t cover, who works out which items are still unpaid: Tender Retail, or Berkeley? Two options, with full process maps, a worked example and a comparison.</p>
+
+<section id="problem" style="border-top:0;margin-top:0;padding-top:8px">
+<h2><span class="no">1</span>The problem</h2>
+<ul class="tight" style="max-width:78ch">
+<li>The POS Application sends the basket to Tender Retail <b>once per checkout</b> and never resends it.</li>
+<li>Card 1’s balance doesn’t cover every eligible line. Berkeley returns each line as <code>ELIGIBLE_APPROVED</code>, <code>ELIGIBLE_NOT_APPROVED</code> or <code>INELIGIBLE</code>; card 1 pays the approved lines.</li>
+<li>The customer taps a second plenti card. Tender Retail validates its BIN. The eligible lines that card 1 didn’t pay for now need adjudicating against card 2’s balance, without approving any line twice.</li>
+</ul>
+</section>
+
+<section id="options">
+<h2><span class="no">2</span>The two options</h2>
+<div class="opts">
+<div class="opt"><div class="k">Option A · current proposal</div><h3>Tender Retail sends only the unpaid items</h3>
+<p>Tender Retail keeps card 1’s line results, builds a new basket of the unpaid lines and sends it to Berkeley as a fresh pre-approval for card 2.</p>
+<ul><li>Filtering logic and line state sit in <b>Tender Retail</b>.</li><li>Berkeley sees an ordinary, smaller basket.</li><li>Two pre-approvals for one POS sale.</li></ul></div>
+<div class="opt b"><div class="k">Option B · new</div><h3>Tender Retail resends the full basket; Berkeley filters</h3>
+<p>Tender Retail sends the original basket again under the same <code>transaction_id</code> (the POS sale), with card 2’s PAR. Berkeley skips every line already <code>ELIGIBLE_APPROVED</code> for card 1 and adjudicates only the <code>ELIGIBLE_NOT_APPROVED</code> lines against card 2’s balance, covering all or some of them.</p>
+<ul><li>Filtering logic and line state sit in <b>Berkeley</b>.</li><li>Tender Retail just resends what it already holds.</li><li>One <code>transaction_id</code> for the whole sale, both cards.</li></ul></div>
+</div>
+</section>
+
+<section id="maps">
+<h2><span class="no">3</span>Process maps</h2>
+<p class="lede">Both maps run the full checkout from step 1. Steps 1–14 are identical; the options differ only in how card 2’s pre-approval is built and checked.</p>
+<div class="tabs" role="group" aria-label="Option"><button id="tA" aria-pressed="true">Option A: Tender Retail filters</button><button id="tB" aria-pressed="false">Option B: Berkeley filters</button></div>
+<div class="legend"><span><i></i>Main-flow step</span><span><i class="c"></i>Differs from the main flow</span><span><i class="o"></i>Proposed step (waiting on decision L)</span><span><i class="e"></i>Outcome</span><span><i class="s"></i>Sticky note: comment</span></div>
+<div class="fig scroll"><svg id="flowSvg" role="img" aria-label="Option process map" style="min-width:720px"></svg></div>
+<p class="foot" id="fNote" style="margin-top:10px"></p>
+</section>
+
+<section id="example">
+<h2><span class="no">4</span>Worked example</h2>
+<p class="lede">Basket: milk $6, eggs $5 and bread $4 (eligible), chocolate $3 (ineligible). Card 1 has $8, card 2 has $6. Approval is per line, all or nothing (decision M).</p>
+<div class="tabs" role="group" aria-label="Example option"><button id="eA" aria-pressed="true">Option A</button><button id="eB" aria-pressed="false">Option B</button></div>
+<div class="scroll"><table class="stack ex"><thead><tr><th>Line</th><th>Price</th><th>Card 1 pre-approval</th><th>Sent for card 2</th><th>Card 2 pre-approval</th><th>Paid by</th></tr></thead><tbody id="exBody"></tbody></table></div>
+<p class="foot" id="exFoot" style="margin-top:8px"></p>
+</section>
+
+<section id="compare">
+<h2><span class="no">5</span>Comparison</h2>
+<p class="lede">Shaded cells mark the stronger option on each point.</p>
+<div class="scroll"><table class="stack cmp"><thead><tr><th>Criterion</th><th>Option A: Tender Retail filters</th><th>Option B: Berkeley filters</th></tr></thead><tbody id="cmpBody"></tbody></table></div>
+</section>
+
+<section id="changes">
+<h2><span class="no">6</span>What each option needs</h2>
+<div class="scroll"><table class="stack asks"><thead><tr><th>Team</th><th>Option A</th><th>Option B</th></tr></thead><tbody id="chgBody"></tbody></table></div>
+</section>
+
+<section id="recommendation">
+<h2><span class="no">7</span>Recommendation and decisions</h2>
+<div class="rec"><h3>Leaning: Option B, if Berkeley can change its idempotency rule</h3>
+<p>Berkeley already holds every line’s result for the sale, so it is the safest place to stop a line being approved twice. Option B also keeps one <code>transaction_id</code> per POS sale, which makes returns and reconciliation simpler, and asks almost nothing new of Tender Retail.</p>
+<p style="margin:0">It depends on one change at Berkeley: today a repeated <code>transaction_id</code> returns the first result (S32). Option B needs “same <code>transaction_id</code>, new card PAR” to mean <i>adjudicate the remaining lines</i>. If Berkeley can’t make that change for the MVP, Option A works with Berkeley’s API as it is.</p></div>
+<h3 style="margin:22px 0 8px;font-size:16px">To decide</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Question</th><th>Owner</th></tr></thead><tbody>
+<tr><td>L</td><td>Option A or Option B for a second plenti card.</td><td>Tender Retail, Berkeley</td></tr>
+<tr><td>L1</td><td>Option B: can Berkeley key idempotency on <code>transaction_id</code> + card PAR, so a retry of card 2’s request returns card 2’s result and a new card re-adjudicates the remaining lines?</td><td>Berkeley</td></tr>
+<tr><td>L2</td><td>Option B: what if card 1’s payment never completed (hold expired or declined)? Proposed: its lines count as unpaid again.</td><td>Berkeley</td></tr>
+<tr><td>L3</td><td>Option A: new <code>transaction_id</code> for card 2, or a link field to the original sale, so returns and reports can join both cards?</td><td>Berkeley, Tender Retail</td></tr>
+<tr><td>M</td><td>Both options: can part of a line be approved? Without it, “partial” cover means some unpaid lines, never part of one.</td><td>Berkeley</td></tr>
+</tbody></table></div>
+</section>
+
+<p class="foot">Source: FoodRx solution architecture (scenario S41, decisions L and M), Berkeley pre-approval guideline, Tender Retail POS API draft v4. API status names as in Berkeley’s guideline (<code>ELIGIBLE_NOT_APPROVED</code>).</p>
+</main></div></div>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const $=id=>document.getElementById(id);
+const LN=[['Customer','','u'],['Cashier','','u'],['POS Application','Sweda','s'],['PIN pad','','s'],['Tender Retail','POS middleware','b'],['Berkeley','adjudication','b'],['Payment','network','b']];
+const W=840,LW=120,BW=104,BH=48;
+function drawMap(svg,ST,PB){
+  let y=88;const box={},bands=[];
+  ST.forEach((st,i)=>{const [id,l]=st;if(PB&&PB[id]){bands.push([y,PB[id]]);y+=38;}box[i]={x:l*LW+(LW-BW)/2,cx:l*LW+LW/2,top:y};y+=BH+18;});
+  const H=y+6;let g='';const fill={u:'var(--accs)',s:'var(--paper)',b:'var(--band)'};
+  LN.forEach((L,i)=>{g+=`<rect x="${i*LW}" y="22" width="${LW}" height="${H-22}" fill="${fill[L[2]]}"/>`;if(i)g+=`<line x1="${i*LW}" y1="22" x2="${i*LW}" y2="${H}" stroke="var(--line)" ${i===2||i===4?'stroke-dasharray="5 4" style="stroke:var(--mut)"':''}/>`;
+    g+=`<text x="${i*LW+LW/2}" y="${L[1]?44:52}" text-anchor="middle" font-size="${L[0].length>13?12.5:13}" font-weight="600">${esc(L[0])}</text>`;if(L[1])g+=`<text x="${i*LW+LW/2}" y="61" text-anchor="middle" font-size="12" style="fill:var(--mut)">${esc(L[1])}</text>`;});
+  [['Users',0,2],['Screens they see',2,4],['Behind the scenes',4,7]].forEach(([t,a,b])=>{g+=`<text x="${(a+b)/2*LW}" y="14" text-anchor="middle" font-size="12" style="fill:var(--mut)">${t}</text>`;});
+  g+=`<line x1="0" y1="72" x2="${W}" y2="72" stroke="var(--line)"/>`;
+  for(const [by] of bands)g+=`<rect x="0" y="${by}" width="${W}" height="22" fill="var(--paper)" opacity=".85"/><line x1="0" y1="${by}" x2="${W}" y2="${by}" stroke="var(--line)"/>`;
+  for(let i=0;i<ST.length-1;i++){const a=box[i],b=box[i+1],y1=a.top+BH,y2=b.top;
+    g+=a.cx===b.cx?`<path d="M${a.cx} ${y1} V${y2-2}" fill="none" stroke="var(--mut)" stroke-width="1.4" marker-end="url(#pa)"/>`:`<path d="M${a.cx} ${y1} V${y2-10} H${b.cx} V${y2-2}" fill="none" stroke="var(--mut)" stroke-width="1.4" marker-end="url(#pa)"/>`;}
+  ST.forEach((st,i)=>{const [id,l,lines,kind]=st,b=box[i],u=LN[l][2]==='u';
+    const stroke=kind==='branch'?'var(--mut)':kind==='open'?'var(--propb)':kind==='end'?'var(--acc)':u?'var(--acc)':'var(--ink)';
+    const dash=kind&&kind!=='chg'?' stroke-dasharray="4 3"':'';const bg=kind==='branch'?'var(--band)':kind==='end'?'var(--accs)':kind==='open'?'var(--prop)':kind==='chg'?'var(--hl)':'var(--paper)';
+    g+=`<rect x="${b.x}" y="${b.top}" width="${BW}" height="${BH}" rx="7" fill="${bg}" stroke="${stroke}" stroke-width="${u||kind==='end'?1.4:1}"${dash}/>`;
+    const cy=b.top+BH/2-(lines.length-1)*6.5+4;g+=`<text x="${b.cx}" y="${cy}" text-anchor="middle" font-size="11.5" style="${kind==='branch'?'fill:var(--mut)':''}">${lines.map((t,j)=>`<tspan x="${b.cx}" dy="${j?13:0}">${esc(t)}</tspan>`).join('')}</text>`;
+    if(!kind||kind==='chg'||kind==='open')g+=`<circle cx="${b.x+3}" cy="${b.top+3}" r="10" fill="${u?'var(--acc)':'var(--ink)'}"/><text x="${b.x+3}" y="${b.top+6.5}" text-anchor="middle" font-size="${String(id).length>2?8.5:10}" font-weight="600" style="fill:${u?'#fff':'var(--paper)'}">${esc(id)}</text>`;});
+  ST.forEach((st,i)=>{const nt=st[4];if(!nt)return;const b=box[i],l=st[1],nw=LW-12,nh=nt.length*12.5+16,nx=l<6?(l+1)*LW+6:(l-1)*LW+6,ny=b.top+BH+8-nh,ax=l<6?b.x+BW:b.x,bx=l<6?nx:nx+nw;
+    g+=`<path d="M${ax} ${b.top+BH/2} L${bx} ${b.top+BH/2}" stroke="var(--stickyb)" stroke-width="1.2" stroke-dasharray="2 2"/><g transform="rotate(-2 ${nx+nw/2} ${ny+nh/2})"><rect x="${nx}" y="${ny}" width="${nw}" height="${nh}" rx="2" fill="var(--sticky)" stroke="var(--stickyb)" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))"/><path d="M${nx+nw-12} ${ny+nh} L${nx+nw} ${ny+nh-12} L${nx+nw-12} ${ny+nh-12} Z" fill="var(--stickyb)" opacity=".55"/><text x="${nx+8}" y="${ny+15}" font-size="10.5" style="fill:#3a3200">${nt.map((t,j)=>`<tspan x="${nx+8}" dy="${j?12.5:0}" ${j?'':'font-weight="600"'}>${esc(t)}</tspan>`).join('')}</text></g>`;});
+  for(const [by,t] of bands)g+=`<text x="8" y="${by+15}" font-size="12" font-weight="500" style="fill:var(--acc);font-family:'Geist Mono',monospace;paint-order:stroke;stroke:var(--paper);stroke-width:6px;stroke-linejoin:round">${esc(t)}</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=`<defs><marker id="pa${svg.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="var(--mut)" stroke-width="1.6"/></marker></defs>`+g.replaceAll('url(#pa)',`url(#pa${svg.id})`);
+}
+const ST=[
+[1,1,['Scans items,','presses Total']],[2,2,['Sends basket','to Tender Retail']],[3,3,['Prompts tap;','reads PAR','(EMV tag)']],[4,0,['Taps plenti','card']],
+[5,4,['BIN validated:','items + tax IDs','to Berkeley']],[6,5,['Adjudicates:','eligible items,','approved amount']],
+[7,3,['Asks for PIN','(if required)']],[8,0,['Enters PIN']],[9,4,['Sends FoodRx','payment for','approved amount']],[10,6,['Routes the','auth to','Berkeley']],[11,5,['Matches auth','to hold;','approves']],[12,2,['Shows FoodRx','paid and amount','due (ineligible)']],
+[13,1,['Asks customer to','pay amount due']],[14,0,['Pays for the','ineligible items','(card or cash)']],[15,4,['Sends second','card payment']],[16,6,['Authorizes','second card']],[17,2,['Closes sale,','prints receipt']],[18,1,['Hands over','receipt']]];
+
+
+const PHASES={1:'Phase 1: Basket and Card Scan',5:'Phase 2: Basket Adjudication',7:'Phase 3: Food Rx Payment Auth',13:'Phase 4: Split Tender'};
+const MS={};ST.forEach(s=>MS[s[0]]=s);
+const r=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const m=(...ids)=>ids.flatMap(x=>Array.isArray(x)?r(x[0],x[1]).map(i=>MS[i]):[MS[x]]);
+const c=(id,l,lines,note)=>[id,l,lines,'chg',note],op=(id,l,lines,note)=>[id,l,lines,'open',note];
+const COMMON=[...m([1,5]),c(6,5,['Approves up to','card 1 balance']),...m([7,11]),c(12,2,['Card 1 paid;','eligible items','still due']),MS[13],c(14,0,['Taps a second','plenti card']),op('41a',4,['Validates BIN:','second plenti','card'])];
+const L='abcdefghijk';
+const TAIL=i=>[c('41'+L[i],4,['Sends card 2','plenti payment']),c('41'+L[i+1],6,['Routes card 2','auth to','Berkeley']),c('41'+L[i+2],5,['Matches auth','to card 2 hold;','approves']),c('41'+L[i+3],2,['Card 2 paid;','ineligible','items due']),c('41'+L[i+4],0,['Pays for the','ineligible items','(card or cash)']),c('41'+L[i+5],4,['Sends card','payment']),c('41'+L[i+6],6,['Authorizes','the card']),MS[17],MS[18]];
+const OPT={
+A:{s:[...COMMON,op('41b',4,['Builds basket of','unpaid lines;','sends it'],['Option A:','new basket,','unpaid lines','only; new','transaction_id']),c('41c',5,['Adjudicates','the smaller','basket']),...TAIL(3)],
+ n:'Tender Retail keeps card 1’s per-line result and builds card 2’s basket from the lines card 1 didn’t pay for. Berkeley adjudicates it as an ordinary pre-approval and can’t see that these lines belong to the same sale unless a link is added (L3).'},
+B:{s:[...COMMON,op('41b',4,['Resends full','basket: same','transaction_id'],['Option B:','same basket,','same txn ID,','card 2 PAR']),op('41c',5,['Skips lines','approved for','card 1'],['Filters out','ELIGIBLE_','APPROVED','lines']),op('41d',5,['Adjudicates the','not-approved','lines (card 2)']),...TAIL(4)],
+ n:'Tender Retail sends the basket it already holds, under the same transaction_id, with card 2’s PAR. Berkeley ignores every line already ELIGIBLE_APPROVED for card 1 and adjudicates only the ELIGIBLE_NOT_APPROVED lines against card 2’s balance, covering all or some of them. Needs Berkeley’s idempotency change (L1).'}};
+let cur='A';
+const show=k=>{cur=k;$('tA').setAttribute('aria-pressed',k==='A');$('tB').setAttribute('aria-pressed',k==='B');drawMap($('flowSvg'),OPT[k].s,PHASES);$('fNote').textContent=OPT[k].n;};
+$('tA').onclick=()=>show('A');$('tB').onclick=()=>show('B');
+
+/* worked example */
+const S={ap:'<span class="st ap">ELIGIBLE_APPROVED</span>',na:'<span class="st na">ELIGIBLE_NOT_APPROVED</span>',in:'<span class="st in">INELIGIBLE</span>',sk:'<span class="st sk">skipped (card 1)</span>',ns:'<span class="st sk">not sent</span>',dash:'—'};
+const EX={
+A:[['Milk','$6',S.ap,'Not sent','—','Card 1'],['Eggs','$5',S.na,'Sent',S.ap,'Card 2'],['Bread','$4',S.na,'Sent',S.na,'Debit'],['Chocolate','$3',S.in,'Sent',S.in,'Debit']],
+B:[['Milk','$6',S.ap,'Sent',S.sk,'Card 1'],['Eggs','$5',S.na,'Sent',S.ap,'Card 2'],['Bread','$4',S.na,'Sent',S.na,'Debit'],['Chocolate','$3',S.in,'Sent',S.in,'Debit']]};
+const EXF={A:'Card 1 pays $6 (milk; eggs no longer fit the $2 left). Tender Retail sends eggs, bread and chocolate as a new basket. Card 2 pays $5 (eggs; bread doesn’t fit the $1 left). Debit pays $7 (bread and chocolate).',
+ B:'Same money outcome. Tender Retail resends all four lines under the same transaction_id; Berkeley skips milk, approves eggs for card 2 and leaves bread not approved. Card 1 $6, card 2 $5, debit $7.'};
+const ex=k=>{$('eA').setAttribute('aria-pressed',k==='A');$('eB').setAttribute('aria-pressed',k==='B');$('exBody').innerHTML=EX[k].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('');$('exFoot').textContent=EXF[k];};
+$('eA').onclick=()=>ex('A');$('eB').onclick=()=>ex('B');
+
+/* comparison: [criterion, A, B, winner] */
+const CMP=[
+['Where line state lives','Tender Retail keeps card 1’s per-line result for the checkout.','Berkeley, which already holds every line’s result for the transaction.','B'],
+['Stopping a line being paid twice','Depends on Tender Retail building the subset correctly; Berkeley can’t tell the lines were already paid.','Berkeley enforces it: a line approved once is skipped.','B'],
+['Change to Berkeley’s API','None: an ordinary pre-approval.','Same `transaction_id` + new PAR must mean “adjudicate the remaining lines”, not “replay the first result” (L1).','A'],
+['Change to Tender Retail','New logic: keep line results, build a partial basket, recalculate totals. Conflicts with draft v4, which expects the POS’s basket on each purchase request.','Resend the basket it already holds with card 2’s PAR and the same `transaction_id`.','B'],
+['Identifiers and reconciliation','Two `transaction_id`s for one POS sale; returns and reports must join them (L3).','One `transaction_id` per POS sale covering both cards.','B'],
+['Retries and idempotency','Standard: card 2 has its own key.','Key becomes `transaction_id` + PAR, so a retried card 2 request returns card 2’s result (L1).','A'],
+['Partial cover of unpaid items','Per line, all or nothing (decision M): some unpaid lines, not part of one.','Same.',''],
+['A third plenti card','Repeat the subset logic.','Works unchanged: Berkeley skips everything already approved.','B'],
+['Payload size','Smaller basket.','Full basket again; small for grocery baskets.','A'],
+['Who carries the delivery risk','Tender Retail build and test.','Berkeley build and test.','']];
+$('cmpBody').innerHTML=CMP.map(r=>`<tr><td>${esc(r[0])}</td><td class="${r[3]==='A'?'win':''}">${md(r[1])}${r[3]==='A'?'<span class="mk">✓ A</span>':''}</td><td class="${r[3]==='B'?'win':''}">${md(r[2])}${r[3]==='B'?'<span class="mk">✓ B</span>':''}</td></tr>`).join('');
+
+const CHG=[
+['Tender Retail','Keep card 1’s line results; recognise card 2 by BIN; build and send a basket of unpaid lines with tax IDs; new `transaction_id` or link field.','Recognise card 2 by BIN; resend the stored basket with card 2’s PAR and the original `transaction_id`.'],
+['Berkeley','No API change. Optional link to the original sale (L3).','Persist line status per `transaction_id`; idempotency on `transaction_id` + PAR; skip `ELIGIBLE_APPROVED` lines; rule for card 1 payments that never completed (L2).'],
+['POS Application (Sweda)','None: still sends the basket once.','None: still sends the basket once.'],
+['Payment network','None: card 2 payment routed to Berkeley as usual.','None.']];
+$('chgBody').innerHTML=CHG.map(r=>`<tr><td>${esc(r[0])}</td><td>${md(r[1])}</td><td>${md(r[2])}</td></tr>`).join('');
+
+/* nav */
+const SECTIONS=[['problem','The problem'],['options','The two options'],['maps','Process maps'],['example','Worked example'],['compare','Comparison'],['changes','What each needs'],['recommendation','Recommendation']];
+$('rail').innerHTML=SECTIONS.map((s,i)=>`<a href="#${s[0]}" data-s="${s[0]}">${i+1}. ${esc(s[1])}</a>`).join('');
+$('topnav').innerHTML=SECTIONS.map((s,i)=>`<a href="#${s[0]}">${i+1}. ${esc(s[1])}</a>`).join('');
+const links=[...document.querySelectorAll('#rail a')];
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.dataset.s===en.target.id));});},{rootMargin:'-20% 0px -70% 0px'});
+SECTIONS.forEach(s=>io.observe($(s[0])));
+show('A');ex('A');
+window.__O={show};
+}
+</script>
+</body></html>

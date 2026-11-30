@@ -179,10 +179,10 @@ a{color:var(--ink)}a:focus-visible,summary:focus-visible,button:focus-visible{ou
 <section id="options">
 <h2><span class="no">2</span>The two options</h2>
 <div class="opts">
-<div class="opt"><div class="k">Option A · current proposal</div><h3>Tender Retail sends only the unpaid items</h3>
+<div class="opt"><div class="k">Option A</div><h3>Tender Retail sends only the unpaid items</h3>
 <p>Tender Retail keeps card 1’s line results, builds a new basket of the unpaid lines and sends it to Berkeley as a fresh pre-approval for card 2.</p>
 <ul><li>Filtering logic and line state sit in <b>Tender Retail</b>.</li><li>Berkeley sees an ordinary, smaller basket.</li><li>Two pre-approvals for one POS sale.</li></ul></div>
-<div class="opt b"><div class="k">Option B · new</div><h3>Tender Retail resends the full basket; Berkeley filters</h3>
+<div class="opt b"><div class="k">Option B</div><h3>Tender Retail resends the full basket; Berkeley filters</h3>
 <p>Tender Retail sends the original basket again under the same <code>transaction_id</code> (the POS sale), with card 2’s PAR. Berkeley skips every line already <code>ELIGIBLE_APPROVED</code> for card 1 and adjudicates only the <code>ELIGIBLE_NOT_APPROVED</code> lines against card 2’s balance, covering all or some of them.</p>
 <ul><li>Filtering logic and line state sit in <b>Berkeley</b>.</li><li>Tender Retail just resends what it already holds.</li><li>One <code>transaction_id</code> for the whole sale, both cards.</li></ul></div>
 </div>

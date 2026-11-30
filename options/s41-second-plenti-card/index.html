@@ -281,7 +281,7 @@ const TAIL=i=>[c('41'+L[i],4,['Sends card 2','plenti payment']),c('41'+L[i+1],6,
 const OPT={
 A:{s:[...COMMON,op('41b',4,['Builds basket of','unpaid lines;','sends it'],['Option A:','new basket,','unpaid lines','only; new','transaction_id']),c('41c',5,['Adjudicates','the smaller','basket']),...TAIL(3)],
  n:'Tender Retail keeps card 1’s per-line result and builds card 2’s basket from the lines card 1 didn’t pay for. Berkeley adjudicates it as an ordinary pre-approval and can’t see that these lines belong to the same sale unless a link is added (L3).'},
-B:{s:[...COMMON,op('41b',4,['Resends full','basket: same','transaction_id'],['Option B:','same basket,','same txn ID,','card 2 PAR']),op('41c',5,['Skips lines','approved for','card 1'],['Filters out','ELIGIBLE_','APPROVED','lines']),op('41d',5,['Adjudicates the','not-approved','lines (card 2)']),...TAIL(4)],
+B:{s:[...COMMON,op('41b',4,['Resends full','basket: same','transaction_id'],['Option B:','same basket,','same txn ID,','card 2 PAR']),op('41c',5,['Skips lines','approved for','card 1'],['Filters out','ELIGIBLE_','APPROVED lines','for the same','transactionId']),op('41d',5,['Adjudicates the','not-approved','lines (card 2)']),...TAIL(4)],
  n:'Tender Retail sends the basket it already holds, under the same transaction_id, with card 2’s PAR. Berkeley ignores every line already ELIGIBLE_APPROVED for card 1 and adjudicates only the ELIGIBLE_NOT_APPROVED lines against card 2’s balance, covering all or some of them. Needs Berkeley’s idempotency change (L1).'}};
 let cur='A';
 const show=k=>{cur=k;$('tA').setAttribute('aria-pressed',k==='A');$('tB').setAttribute('aria-pressed',k==='B');drawMap($('flowSvg'),OPT[k].s,PHASES);$('fNote').textContent=OPT[k].n;};
